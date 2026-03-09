@@ -3,6 +3,7 @@ package main
 import(
 	"fmt"
 	"image"
+	"html/templates"
 )
 
 type artists struct{
@@ -22,6 +23,11 @@ type locations struct{
 	Date string
 }
 
+type dates struct{
+	ID int
+	Dates []string
+}
+
 type relation struct{
 	ID int
 	Dateslocation map[string][]string
@@ -30,5 +36,26 @@ type relation struct{
 var tmpl *template.Template
 
 func main(){
-	tmpl 
+	var err error
+	tmpl, err = template.ParseFile("templates/*.html")
+	if err != nil{
+		log.Fatal("Error opening template: ", err)
+	}
+
+	http.Handlefunc("/", Homehandler)
+
+	fmt.Println("Starting server on http://localhost:8080")
+	log Fatal(http.ListenAndServe(":8080", nil))
+}
+
+func Homehandler(w http.ResponseWriter, r *http.Request){
+	if r.URL.PATH != "/"{
+		http.Notfound(w, r)
+		return
+	}
+
+	err := tmpl.ExecuteTemplate(w, "index.html", nil)
+	if err != nil{
+		http.Error(w, "Error rendering template", http.StatusInternalServerError)
+	}
 }
