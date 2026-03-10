@@ -2,7 +2,6 @@ package main
 
 import(
 	"fmt"
-	"image"
 	"log"
 	"net/http"
 	"html/template"
@@ -38,11 +37,11 @@ type relation struct{
 }
 
 var tmpl *template.Template
-var allArtists []arstists
+var allArtists []artists
 
 func main(){
 	var err error
-	tmpl, err = template.ParseFiles("templates/*.html")
+	tmpl, err = template.ParseFiles("templates/index.html")
 	if err != nil{
 		log.Fatal("Error opening template: ", err)
 	}
@@ -70,7 +69,7 @@ func Homehandler(w http.ResponseWriter, r *http.Request){
 		Count int
 	}{
 		Artists: allArtists,
-		count: len(allArtists)
+		Count: len(allArtists),
 	}
 
 	err := tmpl.ExecuteTemplate(w, "index.html", data)
@@ -84,7 +83,7 @@ func fetchArtistsFromAPI() ([]artists, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to API: %v", err)
 	}
-	defer resp.Body.Close(), err := http.Get("https://groupietrackers.herokuapp.com/api/artists")e()
+	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("API returned status: %s", resp.Status)
