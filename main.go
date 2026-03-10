@@ -6,12 +6,14 @@ import(
 	"log"
 	"net/http"
 	"html/template"
+	"encoding/json"
+	"io/ioutil"
 )
 
 type artists struct{
 	ID int
 	Name string
-	Image image.Image
+	Image string
 	Yearbegan string
 	Do1stAlbum string
 	Members []string
@@ -36,6 +38,7 @@ type relation struct{
 }
 
 var tmpl *template.Template
+var allartists []arstists
 
 func main(){
 	var err error
@@ -60,4 +63,28 @@ func Homehandler(w http.ResponseWriter, r *http.Request){
 	if err != nil{
 		http.Error(w, "Error rendering template", http.StatusInternalServerError)
 	}
+}
+
+func fetchArtistsFromAPI() ([]artists, error) {
+	resp, err := http.Get("https://groupietrackers.herokuapp.com/api/artists")
+	if err != nil {
+		return nil, fmt.Errorf("failed to connect to API: %v", err)
+	}
+	defer resp.Body.Closresp, err := http.Get("https://groupietrackers.herokuapp.com/api/artists")e()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("API returned status: %s", resp.Status)
+	}
+
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read API response: %v", err)
+	}
+	var artistsList []artists
+	err = json.Unmarshal(body, &artistsList)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse JSON: %v", err)
+	}
+
+	return artistsList, nil
 }
