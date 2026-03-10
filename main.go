@@ -60,7 +60,7 @@ func main(){
 
 func Homehandler(w http.ResponseWriter, r *http.Request){
 	if r.URL.Path != "/"{
-		http.NotFound(w, r)
+		NotFoundHandler(w, r)
 		return
 	}
 
@@ -100,4 +100,20 @@ func fetchArtistsFromAPI() ([]artists, error) {
 	}
 
 	return artistsList, nil
+}
+
+func NotFoundHandler(w http.ResponseWriter, r *http.Request) {
+    w.WriteHeader(http.StatusNotFound)
+
+    tmpl, err := template.ParseFiles(
+        "templates/base.html",
+        "templates/404.html",
+    )
+
+    if err != nil {
+        http.Error(w, "Error loading page", http.StatusInternalServerError)
+        return
+    }
+
+    tmpl.ExecuteTemplate(w, "base", nil)
 }
