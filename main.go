@@ -41,7 +41,7 @@ var allArtists []artists
 
 func main(){
 	var err error
-	tmpl, err = template.ParseFiles("templates/index.html")
+	tmpl, err = template.ParseGlob("templates/*.html")
 	if err != nil{
 		log.Fatal("Error opening template: ", err)
 	}
@@ -72,7 +72,7 @@ func Homehandler(w http.ResponseWriter, r *http.Request){
 		Count: len(allArtists),
 	}
 
-	err := tmpl.ExecuteTemplate(w, "index.html", data)
+	err := tmpl.ExecuteTemplate(w, "base", data)
 	if err != nil{
 		http.Error(w, "Error rendering template", http.StatusInternalServerError)
 	}
