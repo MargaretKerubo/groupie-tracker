@@ -109,21 +109,27 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request){
 	idStr := strings.TrimPrefix(r.URL.Path, "/artist/")
 	id, err := strconv.Atoi(idStr)
 	if err != nil{
-		http.NotFound(w, r)
+		NotFoundHandler(w, r)
 		return
 	}
 
 	if id < 1 || id > len(allArtists) {
-		http.NotFound(w, r)
+		NotFoundHandler(w, r)
 		return
 	}
 
 	artist := allArtists[id-1]
 
-	err = tmpl.ExecuteTemplate(w, "artist.html", artist)
+	tmpl, err := template.ParseFiles(
+        "templates/base.html",
+        "templates/artist.html",
+    )
+
 	if err != nil {
 		http.Error(w, "Error rendering template", http.StatusInternalServerError)
 	}
+
+	tmpl.ExecuteTemplate(w, "base", artist)
 }
 
 func NotFoundHandler(w http.ResponseWriter, r *http.Request) {
