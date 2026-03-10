@@ -3,13 +3,18 @@
     <h1>Groupie Trackers</h1>
     <p>Found {{.Count}} artists</p>
     
-    <ul>
-    {{range .Artists}}
-        <li>
-            <strong>{{.Name}}</strong> ({{.Yearbegan}})
-            <br>First album: {{.Do1stAlbum}}
-            <br>Members: {{len .Members}}
-        </li>
-    {{end}}
-    </ul>
+    <div class="artists-grid">
+        {{range .Artists}}
+        <div class="artist-card">
+            <a href="/artist/{{.ID}}">
+                <img src="{{.Image}}" alt="{{.Name}}">
+            </a>
+            <div class="artist-info">
+                <h3>{{.Name}}</h3>
+                <p>Formed: {{.Yearbegan}}</p>
+            </div>
+        </div>
+        {{end}}
+    </div>
+
 {{end}}
