@@ -38,7 +38,7 @@ type relation struct{
 }
 
 var tmpl *template.Template
-var allartists []arstists
+var allArtists []arstists
 
 func main(){
 	var err error
@@ -46,6 +46,12 @@ func main(){
 	if err != nil{
 		log.Fatal("Error opening template: ", err)
 	}
+
+	allArtists, err = fetchArtistsFromAPI()
+	if err != nil{
+		log.Fatal("Error fetching artists: ", err)
+	}
+	fmt.Printf("Successfully fetched %d artists\n", len(allArtists))
 
 	http.HandleFunc("/", Homehandler)
 
@@ -59,7 +65,15 @@ func Homehandler(w http.ResponseWriter, r *http.Request){
 		return
 	}
 
-	err := tmpl.ExecuteTemplate(w, "index.html", nil)
+	data := struct{
+		Artists []artists
+		Count int
+	}{
+		Artists: allArtists,
+		count: len(allArtists)
+	}
+
+	err := tmpl.ExecuteTemplate(w, "index.html", data)
 	if err != nil{
 		http.Error(w, "Error rendering template", http.StatusInternalServerError)
 	}
@@ -70,7 +84,7 @@ func fetchArtistsFromAPI() ([]artists, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to API: %v", err)
 	}
-	defer resp.Body.Closresp, err := http.Get("https://groupietrackers.herokuapp.com/api/artists")e()
+	defer resp.Body.Close(), err := http.Get("https://groupietrackers.herokuapp.com/api/artists")e()
 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("API returned status: %s", resp.Status)

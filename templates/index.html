@@ -5,6 +5,16 @@
 </head>
 <body>
     <h1>Groupie Trackers</h1>
-    <p>Welcome to the home page</p>
+    <p>Found {{.Count}} artists</p>
+    
+    <ul>
+    {{range .Artists}}
+        <li>
+            <strong>{{.Name}}</strong> ({{.Yearbegan}})
+            <br>First album: {{.Do1stAlbum}}
+            <br>Members: {{len .Members}}
+        </li>
+    {{end}}
+    </ul>
 </body>
 </html>
