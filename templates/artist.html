@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{.Name}} - Groupie Trackers</title>
+</head>
+<body>
+    <a href="/">← Back</a>
+    
+    <h1>{{.Name}}</h1>
+    <img src="{{.Image}}" width="200">
+    <p><strong>Active since:</strong> {{.Yearbegan}}</p>
+    <p><strong>First album:</strong> {{.Do1stAlbum}}</p>
+    
+    <h2>Members</h2>
+    <ul>
+        {{range .Members}}
+        <li>{{.}}</li>
+        {{end}}
+    </ul>
+</body>
+</html>

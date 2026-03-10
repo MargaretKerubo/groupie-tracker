@@ -7,6 +7,8 @@ import(
 	"html/template"
 	"encoding/json"
 	"io/ioutil"
+	"strconv"
+	"strings"
 )
 
 type artists struct{
@@ -53,6 +55,7 @@ func main(){
 	fmt.Printf("Successfully fetched %d artists\n", len(allArtists))
 
 	http.HandleFunc("/", Homehandler)
+	http.HandleFunc("/artist/", ArtistHandler)
 
 	fmt.Println("Starting server on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
@@ -100,6 +103,27 @@ func fetchArtistsFromAPI() ([]artists, error) {
 	}
 
 	return artistsList, nil
+}
+
+func ArtistHandler(w http.ResponseWriter, r *http.Request){
+	idStr := strings.TrimPrefix(r.URL.Path, "/artist/")
+	id, err := strconv.Atoi(idStr)
+	if err != nil{
+		http.NotFound(w, r)
+		return
+	}
+
+	if id < 1 || id > len(allArtists) {
+		http.NotFound(w, r)
+		return
+	}
+
+	artist := allArtists[id-1]
+
+	err = tmpl.ExecuteTemplate(w, "artist.html", artist)
+	if err != nil {
+		http.Error(w, "Error rendering template", http.StatusInternalServerError)
+	}
 }
 
 func NotFoundHandler(w http.ResponseWriter, r *http.Request) {
