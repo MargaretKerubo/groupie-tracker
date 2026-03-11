@@ -121,6 +121,20 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request){
 
 	artist := allArtists[id-1]
 
+	locations, err := fetchArtistLocations(id)
+	if err != nil {
+        fmt.Printf("Warning: Could not fetch locations: %v\n", err)
+        locations = []string{}
+    }
+
+	data := struct {
+        Artist    artists
+        Locations []string
+    }{
+        Artist:    artist,
+        Locations: locations,
+    }
+
 	tmpl, err := template.ParseFiles(
         "templates/base.html",
         "templates/artist.html",
@@ -131,7 +145,7 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request){
 		return
 	}
 
-	tmpl.ExecuteTemplate(w, "base", artist)
+	tmpl.ExecuteTemplate(w, "base", data)
 }
 
 func NotFoundHandler(w http.ResponseWriter, r *http.Request) {
@@ -164,4 +178,33 @@ func ServerErrorHandler(w http.ResponseWriter, r *http.Request) {
     }
 
     tmpl.ExecuteTemplate(w, "base", nil)
+}
+
+
+func fetchArtistLocations(artistID int) ([]string, error) {
+    url := fmt.Sprintf("https://groupietrackers.herokuapp.com/api/locations/%d", artistID)
+    resp, err := http.Get(url)
+    if err != nil {
+        return nil, fmt.Errorf("failed to connect to locations API: %v", err)
+    }
+    defer resp.Body.Close()
+
+    if resp.StatusCode != http.StatusOK {
+        return nil, fmt.Errorf("locations API returned status: %s", resp.Status)
+    }
+
+    body, err := ioutil.ReadAll(resp.Body)
+    if err != nil {
+        return nil, fmt.Errorf("failed to read locations response: %v", err)
+    }
+    
+    var locationData struct {
+        Locations []string `json:"locations"`
+    }
+    err = json.Unmarshal(body, &locationData)
+    if err != nil {
+        return nil, fmt.Errorf("failed to parse locations JSON: %v", err)
+    }
+
+    return locationData.Locations, nil
 }
