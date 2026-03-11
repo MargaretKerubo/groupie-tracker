@@ -15,8 +15,8 @@ type artists struct{
 	ID int
 	Name string
 	Image string
-	Yearbegan string
-	Do1stAlbum string
+	CreationDate int
+	FirstAlbum string
 	Members []string
 	Locations string
 	Relations string
@@ -165,21 +165,22 @@ func NotFoundHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func ServerErrorHandler(w http.ResponseWriter, r *http.Request) {
-    w.WriteHeader(http.StatusInternalServerError)
-
     tmpl, err := template.ParseFiles(
         "templates/base.html",
         "templates/500.html",
     )
-
     if err != nil {
-        ServerErrorHandler(w, r)
-		return
+        http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+        return
     }
 
-    tmpl.ExecuteTemplate(w, "base", nil)
-}
+    w.WriteHeader(http.StatusInternalServerError)
 
+    err = tmpl.ExecuteTemplate(w, "base", nil)
+    if err != nil {
+       return
+    }
+}
 
 func fetchArtistLocations(artistID int) ([]string, error) {
     url := fmt.Sprintf("https://groupietrackers.herokuapp.com/api/locations/%d", artistID)
