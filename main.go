@@ -77,7 +77,8 @@ func Homehandler(w http.ResponseWriter, r *http.Request){
 
 	err := tmpl.ExecuteTemplate(w, "base", data)
 	if err != nil{
-		http.Error(w, "Error rendering template", http.StatusInternalServerError)
+		ServerErrorHandler(w, r)
+		return
 	}
 }
 
@@ -126,7 +127,8 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request){
     )
 
 	if err != nil {
-		http.Error(w, "Error rendering template", http.StatusInternalServerError)
+		ServerErrorHandler(w, r)
+		return
 	}
 
 	tmpl.ExecuteTemplate(w, "base", artist)
@@ -141,8 +143,24 @@ func NotFoundHandler(w http.ResponseWriter, r *http.Request) {
     )
 
     if err != nil {
-        http.Error(w, "Error loading page", http.StatusInternalServerError)
-        return
+        ServerErrorHandler(w, r)
+		return
+    }
+
+    tmpl.ExecuteTemplate(w, "base", nil)
+}
+
+func ServerErrorHandler(w http.ResponseWriter, r *http.Request) {
+    w.WriteHeader(http.StatusInternalServerError)
+
+    tmpl, err := template.ParseFiles(
+        "templates/base.html",
+        "templates/500.html",
+    )
+
+    if err != nil {
+        ServerErrorHandler(w, r)
+		return
     }
 
     tmpl.ExecuteTemplate(w, "base", nil)
