@@ -1,26 +1,56 @@
 {{define "content"}}
-    <a href="/">← Back</a>
-    
-    <h1>{{.Artist.Name}}</h1>
-    <img src="{{.Artist.Image}}" width="200">
-    <p><strong>Active since:</strong> {{.Artist.CreationDate}}</p>
-    <p><strong>First album:</strong> {{.Artist.FirstAlbum}}</p>
-    
-    <h2>Members</h2>
-    <ul>
-        {{range .Artist.Members}}
-        <li>{{.}}</li>
-        {{end}}
-    </ul>
+<div class="artist-detail-wrapper">
+    <div class="artist-hero">
+        <img src="{{.Artist.Image}}" alt="{{.Artist.Name}}" class="artist-main-img">
+        <div class="artist-bio">
+            <p style="color: lightgray; margin-bottom: 5px; font-weight: 600;">Verified Artist</p>
+            <h1>{{.Artist.Name}}</h1>
+            <div class="artist-meta">
+                <p>Active since <span>{{.Artist.CreationDate}}</span></p> •
+                <p>First album <span>{{.Artist.FirstAlbum}}</span></p>
+            </div>
+        </div>
+    </div>
 
-    <h2>Concert Locations</h2>
-    {{if .Locations}}
-        <ul>
-        {{range .Locations}}
-            <li>{{.}}</li>
-        {{end}}
-        </ul>
-    {{else}}
-        <p>No location data available</p>
-    {{end}}
+    <div class="detail-content">
+        <a href="/" class="back-link" title="Go back">←</a>
+
+        <div class="artist-sections">
+            <div class="detail-section">
+                <h2>Members</h2>
+                <ul>
+                    {{range .Artist.Members}}
+                    <li>{{.}}</li>
+                    {{end}}
+                </ul>
+            </div>
+
+            <div class="detail-section">
+                <h2>Concert Locations</h2>
+                {{if .Locations}}
+                <ul>
+                    {{range .Locations}}
+                    <li>{{.}}</li>
+                    {{end}}
+                </ul>
+                {{else}}
+                <p>No location data available</p>
+                {{end}}
+            </div>
+
+            <div class="detail-section">
+                <h2>Concert Dates</h2>
+                {{if .Dates}}
+                <ul>
+                    {{range .Dates}}
+                    <li>{{.}}</li>
+                    {{end}}
+                </ul>
+                {{else}}
+                <p>No date data available</p>
+                {{end}}
+            </div>
+        </div>
+    </div>
+</div>
 {{end}}

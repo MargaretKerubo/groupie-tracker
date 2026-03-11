@@ -57,6 +57,10 @@ func main(){
 	http.HandleFunc("/", Homehandler)
 	http.HandleFunc("/artist/", ArtistHandler)
 
+	// Serve static files
+	fs := http.FileServer(http.Dir("static"))
+	http.Handle("/static/", http.StripPrefix("/static/", fs))
+
 	fmt.Println("Starting server on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
@@ -127,12 +131,20 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request){
         locations = []string{}
     }
 
+	dates, err := fetchArtistDates(id)
+	if err != nil {
+		fmt.Printf("Warning: Could not fetch dates: %v\n", err)
+		dates = []string{}
+	}
+
 	data := struct {
         Artist    artists
         Locations []string
+		Dates     []string
     }{
         Artist:    artist,
         Locations: locations,
+		Dates:     dates,
     }
 
 	tmpl, err := template.ParseFiles(
@@ -208,4 +220,32 @@ func fetchArtistLocations(artistID int) ([]string, error) {
     }
 
     return locationData.Locations, nil
+}
+
+func fetchArtistDates(artistID int) ([]string, error) {
+	url := fmt.Sprintf("https://groupietrackers.herokuapp.com/api/dates/%d", artistID)
+	resp, err := http.Get(url)
+	if err != nil {
+		return nil, fmt.Errorf("failed to connect to dates API: %v", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("dates API returned status: %s", resp.Status)
+	}
+
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read dates response: %v", err)
+	}
+
+	var datesData struct {
+		Dates []string `json:"dates"`
+	}
+	err = json.Unmarshal(body, &datesData)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse dates JSON: %v", err)
+	}
+
+	return datesData.Dates, nil
 }

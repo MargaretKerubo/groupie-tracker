@@ -1,20 +1,22 @@
 {{define "content"}}
-
-    <h1>Groupie Trackers</h1>
-    <p>Found {{.Count}} artists</p>
-    
-    <div class="artists-grid">
-        {{range .Artists}}
-        <div class="artist-card">
-            <a href="/artist/{{.ID}}">
-                <img src="{{.Image}}" alt="{{.Name}}">
-            </a>
-            <div class="artist-info">
-                <h3>{{.Name}}</h3>
-                <p>Formed: {{.CreationDate}}</p>
-            </div>
-        </div>
-        {{end}}
+<div class="content-wrapper">
+    <div class="page-header">
+        <h1>Overview</h1>
+        <p>Found {{.Count}} artists</p>
     </div>
 
+    <div class="artists-grid">
+        {{range .Artists}}
+        <a href="/artist/{{.ID}}" class="artist-card">
+            <div class="card-img-wrapper">
+                <img src="{{.Image}}" alt="{{.Name}}">
+            </div>
+            <div class="artist-info">
+                <h3>{{.Name}}</h3>
+                <p>Artist</p>
+            </div>
+        </a>
+        {{end}}
+    </div>
+</div>
 {{end}}
