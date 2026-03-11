@@ -1,15 +1,26 @@
 {{define "content"}}
     <a href="/">← Back</a>
     
-    <h1>{{.Name}}</h1>
-    <img src="{{.Image}}" width="200">
-    <p><strong>Active since:</strong> {{.Yearbegan}}</p>
-    <p><strong>First album:</strong> {{.Do1stAlbum}}</p>
+    <h1>{{.Artist.Name}}</h1>
+    <img src="{{.Artist.Image}}" width="200">
+    <p><strong>Active since:</strong> {{.Artist.Yearbegan}}</p>
+    <p><strong>First album:</strong> {{.Artist.Do1stAlbum}}</p>
     
     <h2>Members</h2>
     <ul>
-        {{range .Members}}
+        {{range .Artist.Members}}
         <li>{{.}}</li>
         {{end}}
     </ul>
+
+    <h2>Concert Locations</h2>
+    {{if .Locations}}
+        <ul>
+        {{range .Locations}}
+            <li>{{.}}</li>
+        {{end}}
+        </ul>
+    {{else}}
+        <p>No location data available</p>
+    {{end}}
 {{end}}
