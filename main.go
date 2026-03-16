@@ -35,7 +35,7 @@ type dates struct{
 
 type relation struct{
 	ID int `json:"id"`
-	Dateslocation map[string][]string `json:"datesLocations"`
+	DatesLocations map[string][]string `json:"datesLocations"`
 }
 
 var tmpl *template.Template
@@ -152,7 +152,7 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request){
         Artist:    artist,
         Locations: locations,
 		Dates:     dates,
-		Relation:	relations,
+		Relations:	relations,
     }
 
 	tmpl, err := template.ParseFiles(
@@ -258,7 +258,7 @@ func fetchArtistDates(artistID int) ([]string, error) {
 	return datesData.Dates, nil
 }
 
-fetchArtistRelations(artistID int) (map[string][]string, error){
+func fetchArtistRelations(artistID int) (map[string][]string, error){
 	url := fmt.Sprintf("https://groupietrackers.herokuapp.com/api/relation/%d", artistID)
 	resp, err := http.Get(url)
 	if err != nil{
@@ -278,7 +278,7 @@ fetchArtistRelations(artistID int) (map[string][]string, error){
 	var relationData relation
 	err = json.Unmarshal(body, &relationData)
 	if err != nil {
-		return nil, fmt.Error("failed to parse relations JSON: %v", err)
+		return nil, fmt.Errorf("failed to parse relations JSON: %v", err)
 	}
 
 	return relationData.DatesLocations, nil
