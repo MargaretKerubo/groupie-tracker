@@ -34,8 +34,8 @@ type dates struct{
 }
 
 type relation struct{
-	ID int
-	Dateslocation map[string][]string
+	ID int `json:"id"`
+	Dateslocation map[string][]string `json:"datesLocations"`
 }
 
 var tmpl *template.Template
@@ -137,14 +137,22 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request){
 		dates = []string{}
 	}
 
+	relations, err := fetchArtistRelations(id)
+	if err != nil{
+		fmt.Printf("Could not fetch relations: %v\n", err)
+		relations = make(map[string][]string)
+	}
+
 	data := struct {
         Artist    artists
         Locations []string
 		Dates     []string
+		Relations map[string][]string
     }{
         Artist:    artist,
         Locations: locations,
 		Dates:     dates,
+		Relation:	relations,
     }
 
 	tmpl, err := template.ParseFiles(
@@ -248,4 +256,30 @@ func fetchArtistDates(artistID int) ([]string, error) {
 	}
 
 	return datesData.Dates, nil
+}
+
+fetchArtistRelations(artistID int) (map[string][]string, error){
+	url := fmt.Sprintf("https://groupietrackers.herokuapp.com/api/relation/%d", artistID)
+	resp, err := http.Get(url)
+	if err != nil{
+		return nil, fmt.Errorf("Failed to connect to relations API: %v", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK{
+		return nil, fmt.Errorf("relations API returned status: %s", resp.Status)
+	}
+
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read relations response: %v", err)
+	}
+
+	var relationData relation
+	err = json.Unmarshal(body, &relationData)
+	if err != nil {
+		return nil, fmt.Error("failed to parse relations JSON: %v", err)
+	}
+
+	return relationData.DatesLocations, nil
 }
