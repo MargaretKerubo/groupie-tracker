@@ -50,6 +50,24 @@
                 <p>No date data available</p>
                 {{end}}
             </div>
+
+            <div class="detail-section">
+    <h2>Concert Schedule</h2>
+    {{if .Relations}}
+        {{range $location, $dates := .Relations}}
+        <div style="margin-bottom: 20px;">
+            <h3 style="color: #1db954; margin-bottom: 10px;">{{$location}}</h3>
+            <ul>
+                {{range $dates}}
+                <li>{{.}}</li>
+                {{end}}
+            </ul>
+        </div>
+        {{end}}
+    {{else}}
+    <p>No schedule data available</p>
+    {{end}}
+</div>
         </div>
     </div>
 </div>
