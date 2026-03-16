@@ -97,19 +97,13 @@ http://localhost:8080
 
 Displays artist cards with images and links to their profiles.
 
-<img width="1200" alt="homepage screenshot" src="screenshots/homepage.png">
+<img width="1200" alt="homepage screenshot" src="static/screenshots/homepage.png">
 
 ### Artist Details Page
 
 Shows detailed information about a selected artist.
 
-<img width="1200" alt="artist page screenshot" src="screenshots/artist.png">
-
-Error Page Example
-
-Custom error handling improves user experience.
-
-<img width="1200" alt="404 page screenshot" src="screenshots/404.png">
+<img width="1200" alt="artist page screenshot" src="static/screenshots/artist-detail.png">
 
 ## Application Pages
 ### Homepage
